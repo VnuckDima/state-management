@@ -27,31 +27,55 @@ pnpm lint             # Oxlint
 pnpm format           # Oxfmt
 ```
 
-## Архитектура
+## Архитектура (Feature-Sliced Design)
+
+Проект разбит по методологии [Feature-Sliced Design](https://feature-sliced.design/).
+Слои идут сверху вниз, импорт разрешён только «вниз» (слайс верхнего слоя может
+использовать слайсы нижнего), что исключает циклические зависимости. Внутри слоя —
+слайсы, внутри слайса — сегменты `model` (состояние/типы) и `ui` (компоненты).
 
 ```
 src/
-  data/products.ts        # локальный каталог товаров
-  types.ts                # Product, CartItem, Theme
-  store/
-    cartStore.ts          # Zustand: корзина (+ persist в localStorage)
-    productStore.ts       # Zustand: каталог товаров
-  context/
-    ThemeContext.tsx      # Context API: light/dark тема
-  components/
-    Header.tsx, ThemeToggle.tsx
-    ProductList.tsx, ProductCard.tsx
-    CartFlyout.tsx        # sticky flyout: кол-во и суммы
-  App.tsx                 # навигация (Каталог / О магазине)
-e2e/shop.spec.ts          # Playwright-спеки
+  app/                    # инициализация: стили, корневой App
+    App.tsx
+    styles/ (index.css, app.css)
+  pages/                  # страницы
+    catalog/ui/CatalogPage.tsx
+    about/ui/AboutPage.tsx
+  widgets/                # крупные самостоятельные блоки UI
+    header/ui/Header.tsx
+    navigation/ui/{Nav,NavLink}.tsx
+    product-list/ui/ProductList.tsx
+    cart-flyout/ui/{CartFlyout,CartList,CartItemRow}.tsx
+  features/               # действия пользователя
+    add-to-cart/ui/AddToCartButton.tsx
+    change-cart-quantity/ui/QuantityStepper.tsx
+    remove-from-cart/ui/RemoveFromCartButton.tsx
+    clear-cart/ui/ClearCartButton.tsx
+    toggle-theme/{model,ui}   # ThemeProvider, useTheme, ThemeToggle
+  entities/               # бизнес-сущности
+    product/{model,ui}    # тип, store, карточка товара
+    cart/{model,ui}       # тип, store, селекторы, сводка корзины
+  shared/                 # переиспользуемый код без бизнес-логики
+    ui/ (Button, SectionTitle)
+    lib/ (formatPrice)
+  main.tsx
+  test/setup.ts
+e2e/shop.spec.ts
 ```
+
+Каждый слайс имеет публичный API — barrel `index.ts`. Кросс-импорты идут только
+через него, по alias `@` → `src` (настроен в `vite.config.ts` и
+`tsconfig.app.json`). Компоненты разбиты на мелкие: сводка корзины, строка товара,
+список, степпер количества, кнопки действий — каждый со своей ответственностью.
 
 ## Почему тема — в Context, а корзина — в сторе
 
 **Тема (Context API).**
 Тема — это кросс-каттинг UI-концерн: она нужна почти всему дереву, но меняется
 крайне редко (раз в сессию). Context идеально подходит для темы/i18n: единый
-провайдер, простой доступ через `useTheme()` без «пропс-дриллинга».
+провайдер, простой доступ через `useTheme()` без «пропс-дриллинга». Живёт в
+[`src/features/toggle-theme`](src/features/toggle-theme).
 
 **Корзина и каталог (Zustand-стор).**
 Корзина меняется часто (каждое добавление/изменение количества). У Context
@@ -69,7 +93,8 @@ const addItem = useCartStore((s) => s.addItem) // стабильная ссыл�
 Поэтому добавление товара не ре-рендерит карточки каталога (частичные обновления),
 а обновляются только связанные элементы (счётчик и сумма в flyout).
 
-**Прямой DOM** используется ровно один раз — в `ThemeContext` в `useEffect` для
+**Прямой DOM** используется ровно один раз — в
+[`ThemeProvider`](src/features/toggle-theme/ui/ThemeProvider.tsx) в `useEffect` для
 проставления `document.documentElement.dataset.theme` (разрешено ТЗ).
 
 ## Персистентность
@@ -83,6 +108,6 @@ middleware Zustand — переживает перезагрузку и пере
 - **Unit (Vitest + RTL):** стор корзины (действия, селекторы, иммутабельность,
   персист), контекст темы, список товаров и интеграционный тест `App`
   (add to cart, quantity, навигация, тема). Покрытие statements ≈ 97%.
-- **E2E (Playwright):** `e2e/shop.spec.ts` — add to cart, изменение количества,
-  сохранение корзины между переходами и перезагрузкой, переключение темы.
-  Прогон headless против `pnpm build && pnpm preview`.
+- **E2E (Playwright):** [`e2e/shop.spec.ts`](e2e/shop.spec.ts) — add to cart,
+  изменение количества, сохранение корзины между переходами и перезагрузкой,
+  переключение темы. Прогон headless против `pnpm build && pnpm preview`.

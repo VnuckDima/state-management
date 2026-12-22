@@ -146,3 +146,54 @@ quantity, cart persists across navigation, theme toggle. Прогон проти
 - Исключён служебный каталог Husky `.husky/_`, но не сами хуки.
 - Правка выполнена через терминал: прямое редактирование `.gitignore` было
   заблокировано правилами `.codeassistantignore`.
+
+---
+
+## Сессия 5 — 2026-12-23, 01:15 (Europe/Moscow) — Реорганизация по FSD и разбиение на мелкие компоненты
+
+### Шаги
+
+1. Добавлен alias `@` → `src` в [`vite.config.ts`](vite.config.ts) (`resolve.alias`)
+   и в [`tsconfig.app.json`](tsconfig.app.json) (`paths`, без устаревшего `baseUrl`).
+2. Код разложен по слоям Feature-Sliced Design:
+   - `shared/` — [`ui/Button.tsx`](src/shared/ui/Button.tsx),
+     [`ui/SectionTitle.tsx`](src/shared/ui/SectionTitle.tsx),
+     [`lib/formatPrice.ts`](src/shared/lib/formatPrice.ts).
+   - `entities/product/` — тип, store, данные каталога и `ui/ProductCard.tsx`.
+   - `entities/cart/` — тип, store, селекторы и `ui/CartSummary.tsx`.
+   - `features/` — `add-to-cart`, `change-cart-quantity`, `remove-from-cart`,
+     `clear-cart`, `toggle-theme` (модель темы + `ThemeProvider`/`ThemeToggle`).
+   - `widgets/` — `header`, `navigation` (`Nav` + `NavLink`),
+     `product-list`, `cart-flyout` (`CartFlyout` + `CartList` + `CartItemRow`).
+   - `pages/` — `catalog`, `about`.
+   - `app/` — корневой `App.tsx` и стили (`app/styles`).
+3. Каждый слайс получил публичный API — barrel `index.ts`; импорт только «вниз»
+   по слоям.
+4. Компоненты разбиты на мелкие: сводка корзины, строка товара, список, степпер
+   количества, отдельные кнопки действий и переключатель темы.
+5. Старые каталоги (`components/`, `context/`, `store/`, `data/`, `types.ts`,
+   `App.tsx`, `App.css`, `index.css`) удалены; тесты перенесены рядом со слайсами.
+6. Прогнаны `format` / `lint` / `test` (23 теста) / `build` / `coverage` (96.7%) /
+   `e2e` (4 теста) — всё зелёное.
+
+### Решения и обоснование
+
+- **FSD выбран как явная слоёная архитектура** с правилом «импорт только вниз»:
+  `app → pages → widgets → features → entities → shared`. Это устраняет
+  циклические зависимости и делает границы ответственности очевидными.
+- **Тема перенесена в `features/toggle-theme`.** Изначально контекст лежал в
+  `context/`. По FSD `features` (слой ниже `app` и `widgets`) может
+  импортироваться виджетами (`Header`) и подключаться в `app` — так
+  `ThemeToggle` и `ThemeProvider` живут рядом, без импорта «вверх».
+- **ProductCard больше не знает о корзине.** Сущность `ProductCard` принимает
+  слот `action` (`ReactNode`), а кнопку добавления передаёт виджет `ProductList`
+  из фичи `add-to-cart` — entity не импортирует feature (правило слоёв FSD).
+- **CartSummary вынесена в entity как «немая» UI-часть** (props `count`, `total`,
+  `expanded`, `onToggle`); открытие/закрытие flyout остаётся в виджете.
+- **`AddItemInput` в `entities/cart`** вместо импорта `Product`: корзина не
+  зависит от другой сущности, а `Product` структурно совместим — кросс-импорт
+  между сущностями не нужен.
+- **Alias `@` → `src`** убирает хрупкие относительные пути `../../..` и делает
+  публичные API слайсов читаемыми.
+- **Поведение и контракты сохранены:** все `data-testid`, ключи localStorage и
+  тексты не менялись — существующие тесты и E2E проходят без изменения логики.
