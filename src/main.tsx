@@ -1,16 +1,19 @@
-import App from '@/app/App'
-import '@/app/styles/index.css'
-import { ThemeProvider } from '@/features/toggle-theme'
-import { LocaleProvider } from '@/shared/i18n'
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
+import { AppRoutes } from "@/app/routes";
+import "@/app/styles/index.css";
+import { ThemeProvider } from "@/features/toggle-theme";
+import { LocaleProvider } from "@/shared/i18n";
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { BrowserRouter } from "react-router-dom";
 
-createRoot(document.getElementById('root')!).render(
+createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <LocaleProvider>
       <ThemeProvider>
-        <App />
+        <BrowserRouter>
+          <AppRoutes />
+        </BrowserRouter>
       </ThemeProvider>
     </LocaleProvider>
   </StrictMode>,
-)
+);

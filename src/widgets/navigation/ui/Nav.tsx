@@ -1,31 +1,20 @@
-import { useI18n } from '@/shared/i18n'
-import type { Page } from '../model/types'
-import { NavLink } from './NavLink'
+import { useI18n } from "@/shared/i18n";
+import { NavLink } from "react-router-dom";
 
-interface NavProps {
-  active: Page
-  onNavigate: (page: Page) => void
-}
+const linkClass = ({ isActive }: { isActive: boolean }): string =>
+  `nav__link${isActive ? " nav__link--active" : ""}`;
 
-export function Nav({ active, onNavigate }: NavProps) {
-  const { t } = useI18n()
+export function Nav() {
+  const { t } = useI18n();
 
   return (
-    <nav className="nav" aria-label={t('nav.aria')}>
-      <NavLink
-        label={t('nav.catalog')}
-        page="catalog"
-        active={active === 'catalog'}
-        onNavigate={onNavigate}
-        testId="nav-catalog"
-      />
-      <NavLink
-        label={t('nav.about')}
-        page="about"
-        active={active === 'about'}
-        onNavigate={onNavigate}
-        testId="nav-about"
-      />
+    <nav className="nav" aria-label={t("nav.aria")}>
+      <NavLink to="/" end className={linkClass} data-testid="nav-catalog">
+        {t("nav.catalog")}
+      </NavLink>
+      <NavLink to="/about" className={linkClass} data-testid="nav-about">
+        {t("nav.about")}
+      </NavLink>
     </nav>
-  )
+  );
 }

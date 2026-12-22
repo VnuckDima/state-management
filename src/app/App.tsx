@@ -1,25 +1,20 @@
-import '@/app/styles/app.css'
-import { AboutPage } from '@/pages/about'
-import { CatalogPage } from '@/pages/catalog'
-import { CartFlyout } from '@/widgets/cart-flyout'
-import { Header } from '@/widgets/header'
-import type { Page } from '@/widgets/navigation'
-import { Nav } from '@/widgets/navigation'
-import { useState } from 'react'
+import "@/app/styles/app.css";
+import { CartFlyout } from "@/widgets/cart-flyout";
+import { Header } from "@/widgets/header";
+import { Nav } from "@/widgets/navigation";
+import { Outlet } from "react-router-dom";
 
 export function App() {
-  const [page, setPage] = useState<Page>('catalog')
-
   return (
     <div className="app">
       <Header />
-      <Nav active={page} onNavigate={setPage} />
+      <Nav />
       <main className="main">
-        {page === 'catalog' ? <CatalogPage /> : <AboutPage />}
+        <Outlet />
       </main>
       <CartFlyout />
     </div>
-  )
+  );
 }
 
-export default App
+export default App;
