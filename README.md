@@ -8,7 +8,7 @@
 
 - **Vite + React 19 + TypeScript** (без `any` и `@ts-ignore`)
 - **Zustand** — управление клиентским состоянием (каталог + корзина)
-- **React Context API** — тема приложения
+- **React Context API** — тема приложения и язык (i18n)
 - **Oxlint + Oxfmt + Husky + lint-staged** — качество и форматирование кода
 - **Vitest + React Testing Library** — unit-тесты
 - **Playwright** — E2E-тесты
@@ -53,12 +53,14 @@ src/
     remove-from-cart/ui/RemoveFromCartButton.tsx
     clear-cart/ui/ClearCartButton.tsx
     toggle-theme/{model,ui}   # ThemeProvider, useTheme, ThemeToggle
+    switch-language/ui/LanguageSwitcher.tsx
   entities/               # бизнес-сущности
-    product/{model,ui}    # тип, store, карточка товара
+    product/{model,ui}    # тип, store, локализованные данные (ru/en), карточка
     cart/{model,ui}       # тип, store, селекторы, сводка корзины
   shared/                 # переиспользуемый код без бизнес-логики
     ui/ (Button, IconButton, Price, SectionTitle)
     lib/ (formatPrice)
+    i18n/ (dictionaries, useI18n, LocaleProvider)
   main.tsx
   test/setup.ts
 e2e/shop.spec.ts
@@ -106,13 +108,38 @@ const addItem = useCartStore((s) => s.addItem) // стабильная ссыл�
 
 Корзина сохраняется в `localStorage` (ключ `mini-shop-cart`) через `persist`
 middleware Zustand — переживает перезагрузку и переходы между разделами. Тема
-также запоминается (`mini-shop-theme`).
+также запоминается (`mini-shop-theme`), а язык — `mini-shop-locale`.
+
+## Локализация (i18n)
+
+Поддерживаются два языка — **ru** и **en**. Механизм перевода живёт в
+`shared/i18n`: словари [`dictionaries.ts`](src/shared/i18n/model/dictionaries.ts),
+контекст и хук [`useI18n`](src/shared/i18n/model/i18n-context.ts), провайдер
+[`LocaleProvider`](src/shared/i18n/ui/LocaleProvider.tsx) и функция
+[`translate`](src/shared/i18n/model/translate.ts) с подстановкой параметров
+(`{count}`, `{title}`). Действие пользователя — переключатель языка
+[`LanguageSwitcher`](src/features/switch-language/ui/LanguageSwitcher.tsx) в
+хедере (рядом с переключателем темы).
+
+i18n лежит в `shared`, а не в `features`, потому что переводы нужны **всем**
+слоям (entities, features, widgets, pages), а импортировать из `features` вниз по
+слоям нельзя. В `features` остаётся только само действие — переключение языка.
+Выбранный язык хранится в `localStorage` и переживает перезагрузку.
+
+**Контент каталога тоже локализован.** У каждого товара
+([`products.ts`](src/entities/product/model/products.ts)) хранятся переводы
+`title`/`description` для `ru` и `en`, а хук
+[`useLocalizedProducts`](src/entities/product/model/useLocalizedProducts.ts)
+выбирает нужный язык по текущей локали. Поэтому при переключении языка меняются и
+название, и описание карточки, а также названия товаров в корзине. Сущность
+`product` берёт локаль из `shared/i18n` — это допустимо (импорт «вниз» по слоям).
 
 ## Тесты
 
 - **Unit (Vitest + RTL):** стор корзины (действия, селекторы, иммутабельность,
-  персист), контекст темы, список товаров и интеграционный тест `App`
-  (add to cart, quantity, навигация, тема). Покрытие statements ≈ 97%.
+  персист), контекст темы, локализация (перевод, интерполяция, персист языка),
+  список товаров и интеграционный тест `App` (add to cart, quantity, навигация,
+  тема, смена языка). Покрытие statements ≈ 96%.
 - **E2E (Playwright):** [`e2e/shop.spec.ts`](e2e/shop.spec.ts) — add to cart,
   изменение количества, сохранение корзины между переходами и перезагрузкой,
-  переключение темы. Прогон headless против `pnpm build && pnpm preview`.
+  переключение темы и языка. Прогон headless против `pnpm build && pnpm preview`.

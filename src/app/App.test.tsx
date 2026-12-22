@@ -1,5 +1,6 @@
 import { useCartStore } from '@/entities/cart'
 import { ThemeProvider } from '@/features/toggle-theme'
+import { LocaleProvider } from '@/shared/i18n'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -7,9 +8,11 @@ import App from './App'
 
 function renderApp() {
   return render(
-    <ThemeProvider initialTheme="light">
-      <App />
-    </ThemeProvider>,
+    <LocaleProvider initialLocale="ru">
+      <ThemeProvider initialTheme="light">
+        <App />
+      </ThemeProvider>
+    </LocaleProvider>,
   )
 }
 
@@ -23,7 +26,7 @@ describe('App (integration)', () => {
   it('renders the product catalog on the default page', () => {
     renderApp()
 
-    expect(screen.getByText('Fjallraven Backpack')).toBeInTheDocument()
+    expect(screen.getByText('Рюкзак Fjallraven')).toBeInTheDocument()
   })
 
   it('adds a product to the cart and updates the summary', async () => {
@@ -79,6 +82,24 @@ describe('App (integration)', () => {
 
     expect(document.documentElement.dataset.theme).toBe('dark')
     expect(screen.getByTestId('theme-label')).toHaveTextContent('Dark')
+  })
+
+  it('switches the language from the header', async () => {
+    const user = userEvent.setup()
+    renderApp()
+
+    expect(screen.getByTestId('nav-about')).toHaveTextContent('О магазине')
+    expect(screen.getByText('Рюкзак Fjallraven')).toBeInTheDocument()
+
+    await user.click(screen.getByTestId('language-toggle'))
+
+    expect(screen.getByTestId('language-label')).toHaveTextContent('EN')
+    expect(screen.getByTestId('nav-about')).toHaveTextContent('About')
+    expect(screen.getByTestId('add-1')).toHaveTextContent('Add to cart')
+    expect(screen.getByText('Fjallraven Backpack')).toBeInTheDocument()
+    expect(
+      screen.getByText('Your perfect companion for everyday adventures.'),
+    ).toBeInTheDocument()
   })
 
   it('clears the cart', async () => {

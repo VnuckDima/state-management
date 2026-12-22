@@ -55,3 +55,18 @@ test('theme toggle switches the html data-theme attribute', async ({
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 })
+
+test('language toggle switches UI labels and persists', async ({ page }) => {
+  await expect(page.getByTestId('nav-about')).toHaveText('О магазине')
+  await expect(page.getByTestId('product-1')).toContainText('Рюкзак Fjallraven')
+
+  await page.getByTestId('language-toggle').click()
+  await expect(page.getByTestId('nav-about')).toHaveText('About')
+  await expect(page.getByTestId('add-1')).toHaveText('Add to cart')
+  await expect(page.getByTestId('product-1')).toContainText(
+    'Fjallraven Backpack',
+  )
+
+  await page.reload()
+  await expect(page.getByTestId('nav-about')).toHaveText('About')
+})

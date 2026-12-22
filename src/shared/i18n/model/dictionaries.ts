@@ -1,0 +1,58 @@
+export const dictionaries = {
+  ru: {
+    'nav.aria': 'Основная навигация',
+    'nav.catalog': 'Каталог',
+    'nav.about': 'О магазине',
+    'catalog.aria': 'Каталог товаров',
+    'catalog.title': 'Каталог',
+    'about.aria': 'О магазине',
+    'about.title': 'О магазине',
+    'about.text':
+      'Mini Shop — демо-приложение для Task 3. Каталог и корзина живут в Zustand-сторе, тема — в React Context. Корзина сохраняется в localStorage и не сбрасывается при переходах между разделами.',
+    'product.addToCart': 'В корзину',
+    'cart.title': '🛒 Корзина',
+    'cart.count': '{count} шт.',
+    'cart.empty': 'Корзина пуста',
+    'cart.clear': 'Очистить корзину',
+    'cart.decrease': 'Уменьшить {title}',
+    'cart.increase': 'Увеличить {title}',
+    'cart.remove': 'Удалить {title}',
+    'pagination.aria': 'Постраничная навигация',
+    'pagination.prev': 'Назад',
+    'pagination.next': 'Вперёд',
+    'pagination.status': 'Страница {page} из {total}',
+    'pagination.range': 'Показано {from}–{to} из {count}',
+    'theme.toggle': 'Переключить тему',
+    'language.toggle': 'Переключить язык',
+  },
+  en: {
+    'nav.aria': 'Main navigation',
+    'nav.catalog': 'Catalog',
+    'nav.about': 'About',
+    'catalog.aria': 'Product catalog',
+    'catalog.title': 'Catalog',
+    'about.aria': 'About the shop',
+    'about.title': 'About the shop',
+    'about.text':
+      'Mini Shop is a demo app for Task 3. The catalog and cart live in a Zustand store, the theme — in React Context. The cart is persisted to localStorage and survives navigation between sections.',
+    'product.addToCart': 'Add to cart',
+    'cart.title': '🛒 Cart',
+    'cart.count': '{count} pcs.',
+    'cart.empty': 'Your cart is empty',
+    'cart.clear': 'Clear cart',
+    'cart.decrease': 'Decrease {title}',
+    'cart.increase': 'Increase {title}',
+    'cart.remove': 'Remove {title}',
+    'pagination.aria': 'Catalog pagination',
+    'pagination.prev': 'Previous',
+    'pagination.next': 'Next',
+    'pagination.status': 'Page {page} of {total}',
+    'pagination.range': 'Showing {from}–{to} of {count}',
+    'theme.toggle': 'Toggle theme',
+    'language.toggle': 'Switch language',
+  },
+} as const
+
+export type Locale = keyof typeof dictionaries
+
+export type TranslationKey = keyof (typeof dictionaries)['ru']

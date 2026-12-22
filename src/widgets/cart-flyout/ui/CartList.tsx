@@ -1,5 +1,6 @@
 import type { CartItem } from '@/entities/cart'
 import { ClearCartButton } from '@/features/clear-cart'
+import { useI18n } from '@/shared/i18n'
 import { CartItemRow } from './CartItemRow'
 
 interface CartListProps {
@@ -7,10 +8,12 @@ interface CartListProps {
 }
 
 export function CartList({ items }: CartListProps) {
+  const { t } = useI18n()
+
   if (items.length === 0) {
     return (
       <p className="cart-flyout__empty" data-testid="cart-empty">
-        Корзина пуста
+        {t('cart.empty')}
       </p>
     )
   }

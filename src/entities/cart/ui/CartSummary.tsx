@@ -1,3 +1,4 @@
+import { useI18n } from '@/shared/i18n'
 import { Price } from '@/shared/ui'
 
 interface CartSummaryProps {
@@ -13,6 +14,8 @@ export function CartSummary({
   expanded,
   onToggle,
 }: CartSummaryProps) {
+  const { t } = useI18n()
+
   return (
     <button
       type="button"
@@ -21,8 +24,8 @@ export function CartSummary({
       aria-expanded={expanded}
       data-testid="cart-flyout-toggle"
     >
-      <span className="cart-flyout__label">🛒 Корзина</span>
-      <span data-testid="cart-count">{count} шт.</span>
+      <span className="cart-flyout__label">{t('cart.title')}</span>
+      <span data-testid="cart-count">{t('cart.count', { count })}</span>
       <Price value={total} testId="cart-total" />
     </button>
   )

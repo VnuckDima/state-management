@@ -1,14 +1,13 @@
+import { useI18n } from '@/shared/i18n'
 import { SectionTitle } from '@/shared/ui'
 
 export function AboutPage() {
+  const { t } = useI18n()
+
   return (
-    <section className="about" aria-label="О магазине">
-      <SectionTitle>О магазине</SectionTitle>
-      <p>
-        Mini Shop — демо-приложение для Task 3. Каталог и корзина живут в
-        Zustand-сторе, тема — в React Context. Корзина сохраняется в
-        localStorage и не сбрасывается при переходах между разделами.
-      </p>
+    <section className="about" aria-label={t('about.aria')}>
+      <SectionTitle>{t('about.title')}</SectionTitle>
+      <p>{t('about.text')}</p>
     </section>
   )
 }

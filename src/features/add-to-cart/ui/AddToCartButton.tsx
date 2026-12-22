@@ -1,5 +1,6 @@
 import type { AddItemInput } from '@/entities/cart'
 import { useCartStore } from '@/entities/cart'
+import { useI18n } from '@/shared/i18n'
 import { Button } from '@/shared/ui'
 import { memo } from 'react'
 
@@ -9,6 +10,7 @@ interface AddToCartButtonProps {
 
 function AddToCartButtonComponent({ product }: AddToCartButtonProps) {
   const addItem = useCartStore((state) => state.addItem)
+  const { t } = useI18n()
 
   return (
     <Button
@@ -16,7 +18,7 @@ function AddToCartButtonComponent({ product }: AddToCartButtonProps) {
       onClick={() => addItem(product)}
       data-testid={`add-${product.id}`}
     >
-      В корзину
+      {t('product.addToCart')}
     </Button>
   )
 }

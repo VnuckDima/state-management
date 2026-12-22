@@ -1,10 +1,10 @@
 import { Price } from '@/shared/ui'
 import type { ReactNode } from 'react'
 import { memo } from 'react'
-import type { Product } from '../model/types'
+import type { LocalizedProduct } from '../model/types'
 
 interface ProductCardProps {
-  product: Product
+  product: LocalizedProduct
   action?: ReactNode
 }
 
