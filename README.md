@@ -57,7 +57,7 @@ src/
     product/{model,ui}    # тип, store, карточка товара
     cart/{model,ui}       # тип, store, селекторы, сводка корзины
   shared/                 # переиспользуемый код без бизнес-логики
-    ui/ (Button, SectionTitle)
+    ui/ (Button, IconButton, Price, SectionTitle)
     lib/ (formatPrice)
   main.tsx
   test/setup.ts
@@ -68,6 +68,11 @@ e2e/shop.spec.ts
 через него, по alias `@` → `src` (настроен в `vite.config.ts` и
 `tsconfig.app.json`). Компоненты разбиты на мелкие: сводка корзины, строка товара,
 список, степпер количества, кнопки действий — каждый со своей ответственностью.
+Переиспользуемые примитивы вынесены в `shared`: кнопка [`Button`](src/shared/ui/Button.tsx),
+иконочная кнопка [`IconButton`](src/shared/ui/IconButton.tsx) (степпер `+`/`−` и
+удаление `✕`), цена [`Price`](src/shared/ui/Price.tsx), заголовок
+[`SectionTitle`](src/shared/ui/SectionTitle.tsx) и утилита
+[`formatPrice`](src/shared/lib/formatPrice.ts) — используются во всех слоях.
 
 ## Почему тема — в Context, а корзина — в сторе
 

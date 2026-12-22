@@ -197,3 +197,40 @@ quantity, cart persists across navigation, theme toggle. Прогон проти
   публичные API слайсов читаемыми.
 - **Поведение и контракты сохранены:** все `data-testid`, ключи localStorage и
   тексты не менялись — существующие тесты и E2E проходят без изменения логики.
+
+---
+
+## Сессия 6 — 2026-12-23, 01:19 (Europe/Moscow) — Вынос переиспользуемых примитивов в `shared`
+
+### Шаги
+
+1. В `shared/ui` добавлены переиспользуемые компоненты:
+   - [`IconButton.tsx`](src/shared/ui/IconButton.tsx) — иконочная кнопка с
+     `aria-label`, `onClick`, `className`, `testId`.
+   - [`Price.tsx`](src/shared/ui/Price.tsx) — вывод цены через `formatPrice`.
+2. Публичный API [`shared/ui/index.ts`](src/shared/ui/index.ts) расширен.
+3. Применено:
+   - [`QuantityStepper`](src/features/change-cart-quantity/ui/QuantityStepper.tsx)
+     — кнопки `−`/`+` через `IconButton`.
+   - [`RemoveFromCartButton`](src/features/remove-from-cart/ui/RemoveFromCartButton.tsx)
+     — кнопка `✕` через `IconButton`.
+   - [`ProductCard`](src/entities/product/ui/ProductCard.tsx),
+     [`CartItemRow`](src/widgets/cart-flyout/ui/CartItemRow.tsx),
+     [`CartSummary`](src/entities/cart/ui/CartSummary.tsx) — цена через `Price`.
+4. Прогнаны `format` / `lint` (0 замечаний) / `test` (23) / `build` / `e2e` (4) —
+   всё зелёное.
+
+### Решения и обоснование
+
+- **Единый примитив кнопки.** Раньше `<button>` с классами `qty-btn` и
+  `cart-item__remove` дублировался в нескольких местах. Теперь это `IconButton`
+  из `shared` — единая разметка, `type="button"` и `aria-label` в одном месте.
+- **Единый примитив цены.** Форматирование `$…` через `formatPrice` повторялось в
+  карточке, строке корзины и сводке. Компонент `Price` инкапсулирует `formatPrice`
+  и `data-testid`, убирая дублирование.
+- **`shared` — только переиспользуемое без бизнес-логики.** В `shared/ui` лежат
+  `Button`, `IconButton`, `Price`, `SectionTitle`; в `shared/lib` — `formatPrice`.
+  Бизнес-действия (добавление, изменение количества, удаление, тема) остались в
+  `features`, сущности — в `entities`, что сохраняет правило слоёв FSD.
+- **Поведение не изменилось:** `data-testid`, классы и тексты сохранены — тесты и
+  E2E проходят без правок.
