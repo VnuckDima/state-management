@@ -4,13 +4,16 @@ import { products } from '@/entities/product/model/products'
 import { LocaleProvider } from '@/shared/i18n'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { ProductList } from './ProductList'
 
 function renderList() {
   return render(
     <LocaleProvider initialLocale="ru">
-      <ProductList />
+      <MemoryRouter>
+        <ProductList />
+      </MemoryRouter>
     </LocaleProvider>,
   )
 }
@@ -24,7 +27,7 @@ describe('ProductList', () => {
   it('renders the first page of the catalog', () => {
     renderList()
 
-    expect(screen.getAllByTestId(/^product-/)).toHaveLength(PAGE_SIZE)
+    expect(screen.getAllByTestId(/^product-\d+$/)).toHaveLength(PAGE_SIZE)
     expect(screen.getByText('Рюкзак Fjallraven')).toBeInTheDocument()
     expect(products.length).toBeGreaterThan(PAGE_SIZE)
   })
